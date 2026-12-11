@@ -1,0 +1,208 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>手机开柜审批数据库字典</title>
+<style>body{max-width:1080px;margin:auto;padding:28px;font:15px/1.65 system-ui,sans-serif;color:#172638;background:#f7f9fc}a,code{color:#1d4e99}table{width:100%;border-collapse:collapse;text-align:left;background:#fff}td,th{border:1px solid #dce4ec;padding:7px 10px}th,pre{background:#eef3f9}pre{overflow:auto;padding:16px;border-radius:8px}</style><a href="api-doc.html">API 对接规范</a>　<a href="#ddl">完整建库 SQL</a><h1>手机开柜审批数据库设计</h1><p>数据库引擎为 SQLite，模式版本为 <code>user_version=4</code>。建库脚本是字段、约束和索引的可执行定义，业务服务实施会话身份、记录范围、一人一柜映射与同段状态校验。服务启动时自动将 <code>v1</code>/<code>v2</code>/<code>v3</code> 旧库备份并平滑升级至 <code>v4</code>。</p><h2>表关系</h2><table><tr><th>引用列</th><th>父表列</th><th>删除规则</th></tr><tr><td>assignment_changes.new_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>assignment_changes.old_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>assignment_changes.actor_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>assignment_changes.order_seq</td><td>orders.seq</td><td>CASCADE</td></tr><tr><td>notifications.recipient_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>notifications.order_seq</td><td>orders.seq</td><td>CASCADE</td></tr><tr><td>order_doors.order_seq</td><td>orders.seq</td><td>CASCADE</td></tr><tr><td>order_users.account_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>order_users.order_seq</td><td>orders.seq</td><td>CASCADE</td></tr><tr><td>orders.handler_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>orders.approver_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>orders.initiator_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>push_deliveries.notification_id</td><td>notifications.seq</td><td>CASCADE</td></tr><tr><td>push_deliveries.session_hash</td><td>push_subscriptions.session_hash</td><td>CASCADE</td></tr><tr><td>push_subscriptions.session_hash</td><td>sessions.token_hash</td><td>CASCADE</td></tr><tr><td>request_keys.actor_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>return_receipts.operator_id</td><td>accounts.id</td><td>NO ACTION</td></tr><tr><td>return_receipts.order_seq</td><td>orders.seq</td><td>NO ACTION</td></tr><tr><td>sessions.account_id</td><td>accounts.id</td><td>NO ACTION</td></tr></table><p><code>login_limits</code> 按登录尝试分组独立计算。身份关系一律按不变账号关联。发起人、表内人员、审批人、指定设备经办人及实际归还经办人的姓名另存快照，供历史单据和导出使用。</p><h2>人员及权限 · accounts</h2><table><tr><th>字段</th><th>SQLite 类型及约束</th><th>含义</th></tr><tr><td><code>id</code></td><td>TEXT，主键，1–64 字符</td><td>稳定账号。API 接受 ASCII 英文字母、数字及 <code>._@-</code>，首字符为英文或数字。</td></tr><tr><td><code>name</code></td><td>TEXT，1–80 字符</td><td>显示姓名，允许同名。</td></tr><tr><td><code>dept</code></td><td>TEXT，1–80 字符</td><td>部门。</td></tr><tr><td><code>floor</code></td><td>TEXT，0–64 字符，默认空串</td><td>默认保管柜楼层（如 <code>7</code>、<code>8</code>），提单勾选人员时自动关联带出。</td></tr><tr><td><code>door</code></td><td>TEXT，0–64 字符，默认空串</td><td>默认柜门号码（保留前导零，如 <code>018</code>、<code>23</code>）。</td></tr><tr><td><code>cabinet_code</code></td><td>TEXT，0–64 字符，默认空串</td><td>手机柜硬件导出表对应的“用户编号”（如 <code>001349947</code>），用于防漏提核对匹配。</td></tr><tr><td><code>active</code></td><td>INTEGER，0/1，默认 1</td><td>启用状态。停用后不能登录或办理。</td></tr><tr><td><code>approve</code></td><td>INTEGER，0/1，默认 0</td><td>审批候选资格，具体业务仍须匹配单上审批人。</td></tr><tr><td><code>device</code></td><td>INTEGER，0/1，默认 0</td><td>实物办理资格，具体设备任务仍须匹配当前指派。</td></tr><tr><td><code>admin</code></td><td>INTEGER，0/1，默认 0</td><td>后台人员权限、同意件台账查询与 Excel 导出、代填管理。</td></tr><tr><td><code>roster</code></td><td>INTEGER，0/1，默认 0</td><td>维护普通申请人资料与启停，不能授予岗位权限。</td></tr><tr><td><code>ledger</code></td><td>INTEGER，0/1，默认 0</td><td>查询全量同意件。导出九列 Excel 由 admin 单独授权。</td></tr><tr><td><code>password_hash</code></td><td>TEXT，默认空串</td><td>认证模块生成的口令校验串。新建未配口令的名册成员可被选入申请单；人员 API 不返回本字段。</td></tr></table><p><code>accounts_unique_active_cabinet</code> 唯一部分索引（<code>ON accounts(floor, door) WHERE active = 1 AND door &lt;&gt; &#x27;&#x27;</code>）在数据库层强制保证**一个设备柜门（楼层+柜号，如 <code>7-001</code>）最多对应一名启用人员**，杜绝同一设备柜门绑定多人。<code>accounts_no_delete</code> 触发器禁止删除人员。<code>accounts_last_admin</code> 要求在停用或移除一名有效管理员的管理资格时，至少还有一位已启用、具后台资格且已配置非空口令校验串的账号。仅勾选管理权限但尚未设置口令的人员不能充当兜底管理员。<code>accounts_stop_sessions</code> 在停用时清除该账号现有会话。后台换人并不更新单据经办字段。</p><h2>申请单 · orders</h2><table><tr><th>字段</th><th>SQLite 类型及约束</th><th>业务及 API 映射</th></tr><tr><td><code>seq</code></td><td>INTEGER PRIMARY KEY AUTOINCREMENT</td><td><code>id</code> 形如 <code>KG-0001</code>，超四位继续递增。编号不含提交日期。</td></tr><tr><td><code>initiator_id</code></td><td>TEXT，外键 <code>accounts.id</code></td><td><code>by</code>，取当前登录身份。</td></tr><tr><td><code>by_name</code></td><td>TEXT</td><td><code>byName</code>，发起时姓名快照。</td></tr><tr><td><code>approver_id</code></td><td>TEXT，外键 <code>accounts.id</code>，与发起人不同</td><td><code>approver</code>。每笔恰一名有效候选。</td></tr><tr><td><code>approver_name</code></td><td>TEXT</td><td><code>approverName</code>，选定时的姓名快照。</td></tr><tr><td><code>handler_id</code></td><td>TEXT，外键 <code>accounts.id</code></td><td><code>handler</code>。本单指定设备经办人，可以显式改派。</td></tr><tr><td><code>handler_name</code></td><td>TEXT</td><td><code>handlerName</code>，最近一次显式指定时的姓名快照。</td></tr><tr><td><code>start_date</code></td><td>TEXT，10 字符</td><td><code>start</code>。开柜起始日 YYYY-MM-DD，作为申请日期。</td></tr><tr><td><code>end_date</code></td><td>TEXT，10 字符，≥起日</td><td><code>end</code>。单日与起日相同，跨日保留完整范围。API 检查真实日历日期。</td></tr><tr><td><code>take_time</code></td><td>TEXT，5 字符，09:30–15:00</td><td><code>take</code>，申报的取设备时分 HH:MM。</td></tr><tr><td><code>back_time</code></td><td>TEXT，5 字符，09:30–15:00</td><td><code>back</code>，申报的还设备时分。接口要求同日归还时分不早于领取时分。</td></tr><tr><td><code>floor</code></td><td>TEXT，1–64 字符</td><td>保管柜楼层。</td></tr><tr><td><code>door</code></td><td>TEXT，1–64 字符</td><td>历史兼容字段，保存本单首个柜门号；完整有序列表在 order_doors。</td></tr><tr><td><code>reason</code></td><td>TEXT，枚举</td><td>同业来访、客户接待、会议使用、外出办事、其他。</td></tr><tr><td><code>note</code></td><td>TEXT，默认空串，最多 1000 字符</td><td>其他原因说明，仅选“其他”时可填。</td></tr><tr><td><code>is_proxy</code></td><td>INTEGER，0/1</td><td>仅一名表内人员且其等于发起人时为 0，值由服务端计算。</td></tr><tr><td><code>status</code></td><td>TEXT，默认 pending</td><td>待审 pending，标准档自动办结 auto，同意待实物办理 manual，实物登记完成 returned，已驳回 rejected。</td></tr><tr><td><code>reject_note</code></td><td>TEXT，默认空串，最多 1000 字符</td><td><code>reject</code>。驳回必须有意见；其他状态保持空串。</td></tr><tr><td><code>version</code></td><td>INTEGER，≥1，默认 1</td><td>每次实际决定、办结、改派成功后递增。客户端执行动作时提交已读版本。</td></tr></table><p>建单和表内人员写入同一事务。手填和快捷时段均按最终取、还时分共同匹配：09:30–11:30、13:30–15:00 或 09:30–15:00。数据库 CHECK 也校验标准组合与批准状态的对应关系。业务表没有系统实际提交时刻字段。</p><table><tr><th>索引</th><th>键列</th><th>用途</th></tr><tr><td><code>orders_mine</code></td><td><code>initiator_id, seq</code></td><td>发起人视图。</td></tr><tr><td><code>orders_approval</code></td><td><code>approver_id, status, seq</code></td><td>审批人本人名下的待审与历史。</td></tr><tr><td><code>orders_device</code></td><td><code>handler_id, status, seq</code></td><td>当前设备经办的人工待办。</td></tr><tr><td><code>orders_proxy</code></td><td><code>is_proxy, status, seq</code></td><td>后台代填整单查询。</td></tr><tr><td><code>orders_ledger</code></td><td><code>start_date, take_time, back_time, seq</code>，仅同意状态</td><td>按开柜日期区间及取还时分排序。</td></tr></table><p>列表先按登录身份、工作区、业务日期、表内人员、柜位、状态和可见文本在库内确定范围，再计算总数及本页的单据主键，只展开本页的表内名单。九列 Excel 单独校验 admin 资格，读取所有人员的同意件；可显式传入起日范围。列表的搜索、状态、勾选和页码均不影响默认导出。排序使用业务开柜起日、取时、还时、序号。其他工作区按序号倒序。客户端清除条件时应省略对应参数，显式空值及错误类型返回字段校验错误。发起人看到的代填摘要不能通过柜号、原因或审批人搜索来推知被隐藏的字段。</p><h2>表内人员、归还登记、改派</h2><table><tr><th>表</th><th>字段</th><th>类型、约束和含义</th></tr><tr><td><code>order_users</code></td><td><code>order_seq</code></td><td>INTEGER，外键 <code>orders.seq</code>，随单据删除级联清理。</td></tr><tr><td></td><td><code>position</code></td><td>INTEGER，≥0，与 <code>order_seq</code> 组成主键，保留填报顺序。</td></tr><tr><td></td><td><code>account_id</code></td><td>TEXT，外键 <code>accounts.id</code>，与 <code>order_seq</code> 联合唯一。</td></tr><tr><td></td><td><code>name_snapshot</code></td><td>TEXT，填报时姓名。<code>users[]</code> 与 <code>applicantNames[]</code> 按 position 同序返回。</td></tr><tr><td><code>return_receipts</code></td><td><code>order_seq</code></td><td>INTEGER 主键，外键 <code>orders.seq</code>。每单至多一条真实完成记录。</td></tr><tr><td></td><td><code>operator_id</code></td><td>TEXT，外键 <code>accounts.id</code>。<code>closedBy</code>，实际归还时有效且已受指派的设备经办人。</td></tr><tr><td></td><td><code>operator_name</code></td><td>TEXT，<code>closedByName</code>，办理时姓名快照。</td></tr><tr><td><code>assignment_changes</code></td><td><code>order_seq</code></td><td>INTEGER，外键 <code>orders.seq</code>，与 version 构成主键。</td></tr><tr><td></td><td><code>version</code></td><td>INTEGER，≥2，改派后的单据版本。</td></tr><tr><td></td><td><code>actor_id</code></td><td>TEXT，外键 <code>accounts.id</code>，显式改派的操作人。</td></tr><tr><td></td><td><code>old_id</code>、<code>old_name</code></td><td>TEXT、TEXT，前任经办人的账号外键及原姓名快照。</td></tr><tr><td></td><td><code>new_id</code>、<code>new_name</code></td><td>TEXT、TEXT，新任经办人的账号外键及姓名快照，账号须不同于前任。</td></tr></table><p><code>order_users_by_person(account_id, order_seq)</code> 支持精确查表内人员。<code>receipts_by_operator(operator_id, order_seq)</code> 查询实际经办历史。<code>receipt_qualification</code> 要求单据为 manual 且实际经办人匹配。<code>receipt_complete</code> 在插入登记的同一事务将申请转为 returned 并递增版本。<code>orders_require_receipt</code> 拦截没有实际登记却直接更新为已归还的操作。事后显式变更指定字段，不改原归还经办人。</p><h2>跨楼层柜门明细 · order_doors</h2><table><tr><th>字段</th><th>类型与约束</th><th>含义</th></tr><tr><td>order_seq</td><td>INTEGER，外键 → orders.seq，删除级联</td><td>所属申请单</td></tr><tr><td>position</td><td>INTEGER，自 0 起</td><td>录入顺序，和 order_seq 组成主键</td></tr><tr><td>floor</td><td>TEXT，0–64 字符</td><td>该扇柜门所属楼层（如 <code>7</code>、<code>8</code>）</td></tr><tr><td>door</td><td>TEXT，1–64 字符</td><td>含前导零，与 <code>(order_seq, floor, door)</code> 联合唯一</td></tr></table><p>单楼层合单时 <code>orders.floor</code> 存 <code>7</code>、展示门号 <code>018、026</code>；跨楼层合单（如 7 楼与 8 楼）时 <code>orders.floor</code> 汇总存 <code>7-8</code>、展示门号 <code>7楼002、8楼005</code>，表上不拼接人员姓名。按单楼层（如 <code>7</code>）筛选时自动命中跨楼层单据。</p><h2>Windows 提醒</h2><p>推送建表及触发器随 schema 2 一起创建。</p><table><tr><th>表</th><th>字段与约束</th><th>用途</th></tr><tr><td>push_vapid</td><td>id 固定为 1；private_der BLOB、public_b64 TEXT</td><td>服务端签名密钥及浏览器公开订阅密钥；私钥只在受保护数据库内</td></tr><tr><td>push_subscriptions</td><td>session_hash 主键 → sessions.token_hash；endpoint 可空、唯一</td><td>本次登录的设备订阅；空端点仅页面在线。退出、过期、撤销审批资格后解绑</td></tr><tr><td>push_deliveries</td><td>session_hash、notification_id 联合主键；attempts、next_attempt INTEGER</td><td>每个设备、每条审批通知的投递与退避；推送服务仅接收唤醒信号</td></tr></table><h2>程序内消息 · notifications</h2><table><tr><th>字段</th><th>SQLite 类型及约束</th><th>含义</th></tr><tr><td><code>seq</code></td><td>INTEGER PRIMARY KEY AUTOINCREMENT</td><td>API <code>id</code> 形如 <code>N1</code>。</td></tr><tr><td><code>order_seq</code></td><td>INTEGER，外键 <code>orders.seq</code>，级联删除</td><td>API <code>orderId</code>。</td></tr><tr><td><code>recipient_id</code></td><td>TEXT，外键 <code>accounts.id</code></td><td>接收账号。</td></tr><tr><td><code>kind</code></td><td>TEXT，枚举 approval/self/admin/device</td><td>审批、本人结果、代填管理结果、设备相关消息。</td></tr><tr><td><code>view</code></td><td>TEXT，可空，枚举 mine/approval/device/proxy</td><td>可打开的工作区。无实物待办的设备消息可只读通知。</td></tr><tr><td><code>text</code></td><td>TEXT</td><td>通知文案。展现时依据当前决定更新过期待办措辞。</td></tr><tr><td><code>is_read</code></td><td>INTEGER，0/1，默认 0</td><td><code>read</code>。只能由当前仍具相应权限的收件人置为已读。</td></tr></table><p><code>notifications_inbox(recipient_id, seq)</code> 支持收件箱排序；<code>notifications_order(order_seq)</code> 支持单据关联。读取和标为已读均重新校验当前资格、审批人、当期指派或实际归还人。撤回删除单据后，原通知随单据消失。</p><h2>会话、限流和请求去重</h2><table><tr><th>表</th><th>字段</th><th>类型、约束和用途</th></tr><tr><td><code>sessions</code></td><td><code>token_hash</code></td><td>TEXT 主键，存会话令牌摘要。</td></tr><tr><td></td><td><code>account_id</code></td><td>TEXT，外键 <code>accounts.id</code>。<code>sessions_account(account_id)</code> 用于撤销账号会话。</td></tr><tr><td></td><td><code>csrf</code></td><td>TEXT，会话关联的请求防伪值。</td></tr><tr><td></td><td><code>expires_at</code></td><td>INTEGER，到期时刻。<code>sessions_expiry(expires_at)</code> 用于清理过期会话。</td></tr><tr><td><code>login_limits</code></td><td><code>bucket</code></td><td>TEXT 主键，认证层生成的限流分组。</td></tr><tr><td></td><td><code>failures</code></td><td>INTEGER，≥0，窗口内失败次数。</td></tr><tr><td></td><td><code>window_start</code></td><td>INTEGER，限流窗口开始时刻。</td></tr><tr><td><code>request_keys</code></td><td><code>actor_id</code></td><td>TEXT，外键 <code>accounts.id</code>，与 <code>token</code> 组成主键，实现账号隔离。</td></tr><tr><td></td><td><code>token</code></td><td>TEXT，客户端提交的幂等请求键。</td></tr><tr><td></td><td><code>signature</code></td><td>TEXT，同键校验原操作内容。</td></tr><tr><td></td><td><code>result</code></td><td>TEXT，路由层保存的创建回执或结果引用。</td></tr></table><h2>事务和版本边界</h2><p>每连接启用外键，服务使用 WAL 及锁等待。写请求使用 <code>BEGIN IMMEDIATE</code>，鉴权、状态判断、版本检查、实际业务写入及消息同一事务提交或回滚。同笔的审批与取回只允许其中一项生效。同一实际经办人重试已完成的归还会读回原结果，不会写入第二条登记。</p><p>路由重放创建或发起人改派的回执时，按单据主键和当前发起人重新读取一笔。本人单返回当前整单，代填单只返回其有权看到的摘要。订单已删除或与发起人无关时回执结果为空。</p><p>待审撤回、本人驳回删除及管理员删除代填驳回件，均在核验业务状态及身份后移除单据，并级联清除人员关联和通知。人员账号停用而保留历史。标准档自动办结不写实物登记。</p><p>显式初始化负责创建第 1 版模式。启动核验已有文件、模式版本及 schema.sql 定义的表、索引和触发器，检测缺失或定义不符时拒绝启动。旧库需先备份，再执行独立迁移或恢复兼容备份，启动不会自动改表。在线备份使用 SQLite backup API，恢复验收检查业务记录、<code>PRAGMA integrity_check</code>、<code>PRAGMA foreign_key_check</code> 和模式版本。</p><h2 id="ddl">完整建库 SQL</h2><pre>CREATE TABLE accounts (
+    id            TEXT PRIMARY KEY NOT NULL CHECK(length(id) BETWEEN 1 AND 64),
+    name          TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 80),
+    dept          TEXT NOT NULL CHECK(length(trim(dept)) BETWEEN 1 AND 80),
+    floor         TEXT NOT NULL DEFAULT &#x27;&#x27; CHECK(length(floor) &lt;= 64),
+    door          TEXT NOT NULL DEFAULT &#x27;&#x27; CHECK(length(door) &lt;= 64),
+    cabinet_code  TEXT NOT NULL DEFAULT &#x27;&#x27; CHECK(length(cabinet_code) &lt;= 64),
+    active        INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
+    approve       INTEGER NOT NULL DEFAULT 0 CHECK(approve IN (0,1)),
+    device        INTEGER NOT NULL DEFAULT 0 CHECK(device IN (0,1)),
+    admin         INTEGER NOT NULL DEFAULT 0 CHECK(admin IN (0,1)),
+    roster        INTEGER NOT NULL DEFAULT 0 CHECK(roster IN (0,1)),
+    ledger        INTEGER NOT NULL DEFAULT 0 CHECK(ledger IN (0,1)),
+    password_hash TEXT NOT NULL DEFAULT &#x27;&#x27;
+);
+CREATE UNIQUE INDEX accounts_unique_active_cabinet ON accounts(floor, door) WHERE active = 1 AND door &lt;&gt; &#x27;&#x27;;
+
+CREATE TABLE sessions (
+    token_hash TEXT PRIMARY KEY NOT NULL,
+    account_id TEXT NOT NULL REFERENCES accounts(id),
+    csrf       TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+);
+CREATE INDEX sessions_account ON sessions(account_id);
+CREATE INDEX sessions_expiry ON sessions(expires_at);
+
+CREATE TABLE login_limits (
+    bucket TEXT PRIMARY KEY NOT NULL,
+    failures INTEGER NOT NULL CHECK(failures &gt;= 0),
+    window_start INTEGER NOT NULL
+);
+
+CREATE TABLE request_keys (
+    actor_id  TEXT NOT NULL REFERENCES accounts(id),
+    token     TEXT NOT NULL,
+    signature TEXT NOT NULL,
+    result    TEXT NOT NULL,
+    PRIMARY KEY(actor_id, token)
+);
+
+CREATE TABLE orders (
+    seq           INTEGER PRIMARY KEY AUTOINCREMENT,
+    initiator_id  TEXT NOT NULL REFERENCES accounts(id),
+    by_name       TEXT NOT NULL,
+    approver_id   TEXT NOT NULL REFERENCES accounts(id) CHECK(approver_id &lt;&gt; initiator_id),
+    approver_name TEXT NOT NULL,
+    handler_id    TEXT NOT NULL REFERENCES accounts(id),
+    handler_name  TEXT NOT NULL,
+    start_date    TEXT NOT NULL CHECK(length(start_date)=10),
+    end_date      TEXT NOT NULL CHECK(length(end_date)=10 AND end_date &gt;= start_date),
+    take_time     TEXT NOT NULL CHECK(length(take_time)=5 AND take_time BETWEEN &#x27;09:30&#x27; AND &#x27;15:00&#x27;),
+    back_time     TEXT NOT NULL CHECK(length(back_time)=5 AND back_time BETWEEN &#x27;09:30&#x27; AND &#x27;15:00&#x27;),
+    floor         TEXT NOT NULL CHECK(length(trim(floor)) BETWEEN 1 AND 64),
+    door          TEXT NOT NULL CHECK(length(trim(door)) BETWEEN 1 AND 64),
+    reason        TEXT NOT NULL CHECK(reason IN (&#x27;同业来访&#x27;,&#x27;客户接待&#x27;,&#x27;会议使用&#x27;,&#x27;外出办事&#x27;,&#x27;其他&#x27;)),
+    note          TEXT NOT NULL DEFAULT &#x27;&#x27; CHECK(length(note)&lt;=1000 AND (reason=&#x27;其他&#x27; OR note=&#x27;&#x27;)),
+    is_proxy      INTEGER NOT NULL CHECK(is_proxy IN (0,1)),
+    status        TEXT NOT NULL DEFAULT &#x27;pending&#x27; CHECK(status IN (&#x27;pending&#x27;,&#x27;auto&#x27;,&#x27;manual&#x27;,&#x27;returned&#x27;,&#x27;rejected&#x27;)),
+    reject_note   TEXT NOT NULL DEFAULT &#x27;&#x27; CHECK(length(reject_note)&lt;=1000),
+    version       INTEGER NOT NULL DEFAULT 1 CHECK(version &gt;= 1),
+    CHECK ((status=&#x27;rejected&#x27; AND length(trim(reject_note))&gt;0) OR (status&lt;&gt;&#x27;rejected&#x27; AND reject_note=&#x27;&#x27;)),
+    CHECK (status IN (&#x27;pending&#x27;,&#x27;rejected&#x27;) OR
+           ((status=&#x27;auto&#x27;) = ((take_time=&#x27;09:30&#x27; AND back_time IN (&#x27;11:30&#x27;,&#x27;15:00&#x27;))
+                            OR (take_time=&#x27;13:30&#x27; AND back_time=&#x27;15:00&#x27;))))
+);
+CREATE INDEX orders_mine ON orders(initiator_id,seq);
+CREATE INDEX orders_approval ON orders(approver_id,status,seq);
+CREATE INDEX orders_device ON orders(handler_id,status,seq);
+CREATE INDEX orders_proxy ON orders(is_proxy,status,seq);
+CREATE INDEX orders_ledger ON orders(start_date,take_time,back_time,seq) WHERE status IN (&#x27;auto&#x27;,&#x27;manual&#x27;,&#x27;returned&#x27;);
+
+CREATE TABLE order_users (
+    order_seq INTEGER NOT NULL REFERENCES orders(seq) ON DELETE CASCADE,
+    position INTEGER NOT NULL CHECK(position &gt;= 0),
+    account_id TEXT NOT NULL REFERENCES accounts(id),
+    name_snapshot TEXT NOT NULL,
+    PRIMARY KEY(order_seq,position),
+    UNIQUE(order_seq,account_id)
+);
+CREATE INDEX order_users_by_person ON order_users(account_id,order_seq);
+
+CREATE TABLE order_doors (
+    order_seq INTEGER NOT NULL REFERENCES orders(seq) ON DELETE CASCADE,
+    position INTEGER NOT NULL CHECK(position &gt;= 0),
+    floor TEXT NOT NULL DEFAULT &#x27;&#x27; CHECK(length(floor) &lt;= 64),
+    door TEXT NOT NULL CHECK(length(trim(door)) BETWEEN 1 AND 64),
+    PRIMARY KEY(order_seq,position),
+    UNIQUE(order_seq,floor,door)
+);
+CREATE INDEX order_doors_by_door ON order_doors(door,order_seq);
+CREATE INDEX order_doors_by_floor ON order_doors(floor,order_seq);
+
+CREATE TABLE return_receipts (
+    order_seq INTEGER PRIMARY KEY REFERENCES orders(seq),
+    operator_id TEXT NOT NULL REFERENCES accounts(id),
+    operator_name TEXT NOT NULL
+);
+CREATE INDEX receipts_by_operator ON return_receipts(operator_id,order_seq);
+
+CREATE TABLE assignment_changes (
+    order_seq INTEGER NOT NULL REFERENCES orders(seq) ON DELETE CASCADE,
+    version INTEGER NOT NULL CHECK(version&gt;=2),
+    actor_id TEXT NOT NULL REFERENCES accounts(id),
+    old_id TEXT NOT NULL REFERENCES accounts(id),
+    old_name TEXT NOT NULL,
+    new_id TEXT NOT NULL REFERENCES accounts(id) CHECK(new_id&lt;&gt;old_id),
+    new_name TEXT NOT NULL,
+    PRIMARY KEY(order_seq,version)
+);
+
+CREATE TABLE notifications (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_seq INTEGER NOT NULL REFERENCES orders(seq) ON DELETE CASCADE,
+    recipient_id TEXT NOT NULL REFERENCES accounts(id),
+    kind TEXT NOT NULL CHECK(kind IN (&#x27;approval&#x27;,&#x27;self&#x27;,&#x27;admin&#x27;,&#x27;device&#x27;)),
+    view TEXT CHECK(view IS NULL OR view IN (&#x27;mine&#x27;,&#x27;approval&#x27;,&#x27;device&#x27;,&#x27;proxy&#x27;)),
+    text TEXT NOT NULL,
+    is_read INTEGER NOT NULL DEFAULT 0 CHECK(is_read IN (0,1))
+);
+CREATE INDEX notifications_inbox ON notifications(recipient_id,seq);
+CREATE INDEX notifications_order ON notifications(order_seq);
+
+CREATE TRIGGER accounts_no_delete BEFORE DELETE ON accounts
+BEGIN
+    SELECT RAISE(ABORT,&#x27;accounts must be deactivated&#x27;);
+END;
+
+CREATE TRIGGER accounts_last_admin BEFORE UPDATE OF active,admin ON accounts
+WHEN OLD.active=1 AND OLD.admin=1 AND (NEW.active=0 OR NEW.admin=0)
+ AND NOT EXISTS(SELECT 1 FROM accounts
+                WHERE id&lt;&gt;OLD.id AND active=1 AND admin=1 AND length(password_hash)&gt;0)
+BEGIN
+    SELECT RAISE(ABORT,&#x27;last active administrator&#x27;);
+END;
+
+CREATE TRIGGER accounts_stop_sessions AFTER UPDATE OF active ON accounts
+WHEN NEW.active=0
+BEGIN
+    DELETE FROM sessions WHERE account_id=NEW.id;
+END;
+
+CREATE TRIGGER receipt_qualification BEFORE INSERT ON return_receipts
+WHEN NOT EXISTS (
+    SELECT 1 FROM orders o JOIN accounts a ON a.id=o.handler_id
+    WHERE o.seq=NEW.order_seq AND o.status=&#x27;manual&#x27; AND o.handler_id=NEW.operator_id
+      AND a.active=1 AND a.device=1
+)
+BEGIN
+    SELECT RAISE(ABORT,&#x27;invalid return receipt&#x27;);
+END;
+
+CREATE TRIGGER receipt_complete AFTER INSERT ON return_receipts
+BEGIN
+    UPDATE orders SET status=&#x27;returned&#x27;,version=version+1 WHERE seq=NEW.order_seq;
+END;
+
+CREATE TRIGGER orders_require_receipt BEFORE UPDATE OF status ON orders
+WHEN NEW.status=&#x27;returned&#x27; AND NOT EXISTS(SELECT 1 FROM return_receipts WHERE order_seq=NEW.seq)
+BEGIN
+    SELECT RAISE(ABORT,&#x27;return receipt required&#x27;);
+END;
+
+PRAGMA user_version=4;
+
+CREATE TABLE push_vapid (
+    id INTEGER PRIMARY KEY CHECK(id=1),
+    private_der BLOB NOT NULL,
+    public_b64 TEXT NOT NULL
+);
+CREATE TABLE push_subscriptions (
+    session_hash TEXT PRIMARY KEY NOT NULL REFERENCES sessions(token_hash) ON DELETE CASCADE,
+    endpoint TEXT UNIQUE
+);
+CREATE TABLE push_deliveries (
+    session_hash TEXT NOT NULL REFERENCES push_subscriptions(session_hash) ON DELETE CASCADE,
+    notification_id INTEGER NOT NULL REFERENCES notifications(seq) ON DELETE CASCADE,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(session_hash,notification_id)
+);
+CREATE INDEX push_due ON push_deliveries(next_attempt,attempts);
+CREATE TRIGGER push_approval_created AFTER INSERT ON notifications
+WHEN NEW.kind=&#x27;approval&#x27;
+BEGIN
+    INSERT INTO push_deliveries(session_hash,notification_id)
+      SELECT p.session_hash,NEW.seq FROM push_subscriptions p
+      JOIN sessions s ON s.token_hash=p.session_hash
+      WHERE s.account_id=NEW.recipient_id AND s.expires_at&gt;CAST(strftime(&#x27;%s&#x27;,&#x27;now&#x27;) AS INTEGER);
+END;
+CREATE TRIGGER push_release_approval AFTER UPDATE OF status ON orders
+WHEN NEW.status&lt;&gt;&#x27;pending&#x27; AND OLD.status=&#x27;pending&#x27;
+BEGIN
+    DELETE FROM push_deliveries WHERE notification_id IN
+      (SELECT seq FROM notifications WHERE order_seq=NEW.seq AND kind=&#x27;approval&#x27;);
+END;
+CREATE TRIGGER push_revoke_approver AFTER UPDATE OF approve ON accounts
+WHEN OLD.approve=1 AND NEW.approve=0
+BEGIN
+    DELETE FROM push_subscriptions WHERE session_hash IN
+      (SELECT token_hash FROM sessions WHERE account_id=NEW.id);
+END;
+CREATE TRIGGER push_clear_read AFTER UPDATE OF is_read ON notifications
+WHEN OLD.is_read=0 AND NEW.is_read=1
+BEGIN
+    DELETE FROM push_deliveries WHERE notification_id=NEW.seq;
+END;
+</pre></html>

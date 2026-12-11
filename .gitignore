@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+var/
+dist/
+e2e-results/
+e2e-training/
+!e2e/fixtures/accounts.json

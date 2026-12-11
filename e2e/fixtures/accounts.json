@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": "1.2.0",
+  "accounts": [
+    {"id":"wangduo","name":"王铎","dept":"系统配置组","roles":["admin"],"purpose":"建号、设密、启停与配置权限"},
+    {"id":"liumingyuan","name":"刘明远","dept":"后台管理组","roles":["admin"],"purpose":"代填整单管理、处置驳回件、导出台账"},
+    {"id":"chensiyu","name":"陈思雨","dept":"综合管理部","roles":["approve"],"purpose":"本人或代填发起，同人也具审批资格，用于自审拦截"},
+    {"id":"zhangzihan","name":"张子涵","dept":"产品管理部","roles":[],"purpose":"普通申请人及代填名单被列名负对照"},
+    {"id":"liwenjing","name":"李文静","dept":"运营管理部","roles":[],"purpose":"普通申请人、同段第二人及跨日手工单发起人"},
+    {"id":"zhaoyuhang","name":"赵宇航","dept":"运营管理部","roles":[],"purpose":"普通申请人、同段第三人及跨年申请"},
+    {"id":"wangzhipeng","name":"王志鹏","dept":"审批组","roles":["approve"],"purpose":"审批人甲，与周婉清分别核对指定审批人的可见范围"},
+    {"id":"zhouwanqing","name":"周婉清","dept":"审批组","roles":["approve"],"purpose":"审批人乙，也可为本人发起并指定其他审批人"},
+    {"id":"sunxiaomei","name":"孙晓梅","dept":"设备管理组","roles":["device","roster","ledger"],"purpose":"经办甲，另授普通名单和全量同意台账资格"},
+    {"id":"xujianhua","name":"徐建华","dept":"设备管理组","roles":["device","roster","ledger"],"purpose":"经办乙，用于跨柜、显式改派及真实归还人追溯"},
+    {"id":"hejiayi","name":"何佳怡","dept":"名单维护组","roles":["roster"],"purpose":"仅维护普通申请人，不得给人授岗或读同意台账"},
+    {"id":"wujunjie","name":"吴俊杰","dept":"台账组","roles":["ledger"],"purpose":"仅查询获准台账，可制办结纸单；不得导出 Excel、审批、改权或登记归还"},
+    {"id":"huyue","name":"胡悦","dept":"设备管理组","roles":[],"purpose":"独立授权对照：初始普通，按用例单独授 device，验纯经办"},
+    {"id":"mahaiyan","name":"马海燕","dept":"历史名单","roles":[],"active":false,"purpose":"已有口令但账号停用，不可登录或被选入新单"},
+    {"id":"zhuchenyu","name":"朱辰宇","dept":"待开通组","roles":[],"purpose":"启用的普通申请人，使用共用密码登录并发起申请"}
+  ]
+}

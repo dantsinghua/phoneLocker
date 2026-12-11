@@ -1,0 +1,6110 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "工银理财手机开柜审批 API",
+    "version": "1.4.0",
+    "description": "内网同源 JSON API。支持人员柜位绑定、跨楼层合单（7-8）、PDF/Word 审批单批量导出及手机柜存取记录防漏提核对。"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": [
+          "运行"
+        ],
+        "summary": "存活检查",
+        "description": "可匿名。仅表示进程可响应。",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "ready",
+        "tags": [
+          "运行"
+        ],
+        "summary": "就绪检查",
+        "description": "可匿名。重新打开数据库并核对结构版本。",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "ready"
+                        },
+                        "schemaVersion": {
+                          "const": 4
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "schemaVersion"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "tags": [
+          "运行"
+        ],
+        "summary": "OpenAPI 原文",
+        "description": "下载本机接口定义，原始 JSON 无 data 包裹。",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/login": {
+      "post": {
+        "operationId": "login",
+        "tags": [
+          "身份"
+        ],
+        "summary": "登录",
+        "description": "使用本地账号建立 8 小时会话，返回用户资料及 CSRF。",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "设置或撤销 HttpOnly 会话。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "operationId": "getSession",
+        "tags": [
+          "身份"
+        ],
+        "summary": "读取当前会话",
+        "description": "每次读取当前账号的有效资格与默认柜位配置。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/logout": {
+      "post": {
+        "operationId": "logout",
+        "tags": [
+          "身份"
+        ],
+        "summary": "注销",
+        "description": "撤销当前会话。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "设置或撤销 HttpOnly 会话。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/password": {
+      "post": {
+        "operationId": "changePassword",
+        "tags": [
+          "身份"
+        ],
+        "summary": "修改自己的密码",
+        "description": "校验旧密码与新密码复杂度，成功后该账号的全部会话失效。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "设置或撤销 HttpOnly 会话。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Password"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/people": {
+      "get": {
+        "operationId": "getPeople",
+        "tags": [
+          "人员"
+        ],
+        "summary": "人员目录",
+        "description": "已登录可读，返回选人、柜位自动带出及显示所需的公开资料。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPerson",
+        "tags": [
+          "人员"
+        ],
+        "summary": "新增人员",
+        "description": "admin、roster 或 device 可操作；非管理员只能新建普通申请人并配置柜位。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Person"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePerson"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/people/{id}": {
+      "patch": {
+        "operationId": "updatePerson",
+        "tags": [
+          "人员"
+        ],
+        "summary": "更新资料、柜位绑定、资格或停用",
+        "description": "admin 可全面维护；roster 与 device 可维护普通申请人及全员手机柜楼层、柜门与编号。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AccountId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Person"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePerson"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/people/{id}/password": {
+      "post": {
+        "operationId": "resetPassword",
+        "tags": [
+          "人员"
+        ],
+        "summary": "管理员设置密码",
+        "description": "仅 admin。校验复杂度后撤销目标账号的全部会话。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AccountId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPassword"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cabinets": {
+      "get": {
+        "operationId": "listCabinets",
+        "tags": [
+          "柜门映射"
+        ],
+        "summary": "查询设备柜门与人员一对一映射列表",
+        "description": "admin、device（设备管理员）或 roster 可访问，返回全员柜门映射及统计汇总。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CabinetMappingsResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveCabinets",
+        "tags": [
+          "柜门映射"
+        ],
+        "summary": "维护设备柜门与人员一对一映射（支持批量与互换）",
+        "description": "admin、device（设备管理员）或 roster 可操作。强制一个设备柜号仅对应一名在岗人员，支持双人互换柜门原子保存。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CabinetMappingsResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CabinetMappingsRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "tags": [
+          "申请"
+        ],
+        "summary": "分工作区查询",
+        "description": "mine 展示本人发起或表内包含本人的完整单据；ledger 按开柜起日、取时、还时及流水排序。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999,
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "当前视图可见的申请号、人员、原因或柜位关键字，模糊匹配。",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "表内申请人账号，精确匹配。",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+            }
+          },
+          {
+            "name": "floor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "楼层过滤（如 7，可命中单层 7 及跨层 7-8）",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "door",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "柜门过滤（如 018 或 7楼018）",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "开柜日期区间下界（含，按起止区间交集匹配）。",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "开柜日期区间上界（含，按起止区间交集匹配）。",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "精确状态，done 合并 auto 与 returned。",
+              "enum": [
+                "pending",
+                "auto",
+                "manual",
+                "returned",
+                "rejected",
+                "done"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderPage"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrder",
+        "tags": [
+          "申请"
+        ],
+        "summary": "提交申请",
+        "description": "支持单楼层与跨楼层（doorItems）合单；若未显式传柜门则自动按所选申请人绑定柜位带出。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "可选幂等键；同一写入在断线重试时复用可防重放。",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Order"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "同请求重放时为 true。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrder"
+              },
+              "example": {
+                "users": [
+                  "zhangzihan",
+                  "liwenjing"
+                ],
+                "approver": "wangzhipeng",
+                "handler": "sunxiaomei",
+                "start": "2026-12-04",
+                "end": "2026-12-04",
+                "take": "09:30",
+                "back": "11:30",
+                "doorItems": [
+                  {
+                    "floor": "7",
+                    "door": "019"
+                  },
+                  {
+                    "floor": "8",
+                    "door": "007"
+                  }
+                ],
+                "reason": "会议使用"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "tags": [
+          "申请"
+        ],
+        "summary": "查看单据详情",
+        "description": "按 view 和单据关系重新授权，发起人及表内申请人均可查看完整详情。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/View"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OrderId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Order"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/actions": {
+      "post": {
+        "operationId": "actOrder",
+        "tags": [
+          "申请"
+        ],
+        "summary": "执行单据动作",
+        "description": "六选一。必须携带最新正整数 version。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OrderId"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "可选幂等键；同一写入在断线重试时复用可防重放。",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Order"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "同请求重放时为 true。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action"
+              },
+              "example": {
+                "action": "approve",
+                "version": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages": {
+      "get": {
+        "operationId": "getMessages",
+        "tags": [
+          "消息"
+        ],
+        "summary": "程序内收件箱",
+        "description": "只返回属于当前账号并符合角色/单据关系的收件记录。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Message"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages/{id}/read": {
+      "post": {
+        "operationId": "readMessage",
+        "tags": [
+          "消息"
+        ],
+        "summary": "标记已读",
+        "description": "仅当前合法收件人可处理。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "消息号"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Message"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/headers": {
+      "get": {
+        "operationId": "exportHeaders",
+        "tags": [
+          "导出"
+        ],
+        "summary": "读取九列表头",
+        "description": "admin、ledger 或 device 可读取九列标准表头。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 9,
+                      "maxItems": 9
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/ledger": {
+      "post": {
+        "operationId": "exportLedger",
+        "tags": [
+          "导出"
+        ],
+        "summary": "导出同意件 Excel",
+        "description": "admin、ledger 或 device 可导出全部或按条件筛选的已审批同意申请（auto、manual、returned）。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "attachment，UTF-8 文件名见 filename*。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportLedger"
+              },
+              "example": {
+                "filters": {
+                  "from": "2026-11-19",
+                  "to": "2026-12-19"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/paper-selection": {
+      "post": {
+        "operationId": "paperSelection",
+        "tags": [
+          "导出"
+        ],
+        "summary": "计算筛选范围内全部已同意可制单记录",
+        "description": "返回当前筛选范围内全部已审批同意记录（auto、manual、returned），不含待审批或已驳回数据。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "matched": {
+                          "type": "integer"
+                        },
+                        "printable": {
+                          "type": "integer"
+                        },
+                        "pendingReturn": {
+                          "type": "integer"
+                        },
+                        "ids": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OrderId"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matched",
+                        "printable",
+                        "pendingReturn",
+                        "ids"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "type": "string",
+                    "description": "台账视图",
+                    "const": "ledger"
+                  },
+                  "filters": {
+                    "$ref": "#/components/schemas/Filters"
+                  }
+                },
+                "required": [
+                  "view"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/config": {
+      "get": {
+        "operationId": "pushConfig",
+        "tags": [
+          "消息"
+        ],
+        "summary": "桌面通知配置",
+        "description": "当前有效审批人获取本会话设备状态及公开订阅密钥。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "background": {
+                          "type": "boolean"
+                        },
+                        "publicKey": {
+                          "type": "string",
+                          "description": "VAPID P-256 公钥（base64url）"
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "background",
+                        "publicKey"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/subscribe": {
+      "post": {
+        "operationId": "pushSubscribe",
+        "tags": [
+          "消息"
+        ],
+        "summary": "登记本机通知",
+        "description": "需要用户授予浏览器通知权限。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "background": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "background"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "renew": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/unsubscribe": {
+      "post": {
+        "operationId": "pushUnsubscribe",
+        "tags": [
+          "消息"
+        ],
+        "summary": "停用本机通知",
+        "description": "解绑当前登录会话的设备。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/pending": {
+      "post": {
+        "operationId": "pushPending",
+        "tags": [
+          "消息"
+        ],
+        "summary": "领取本设备待通知事项",
+        "description": "服务端重新校验收件人、当前会话和待审批状态。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "消息编号"
+                              },
+                              "orderId": {
+                                "$ref": "#/components/schemas/OrderId"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "orderId"
+                            ],
+                            "additionalProperties": true
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/ack": {
+      "post": {
+        "operationId": "pushAck",
+        "tags": [
+          "消息"
+        ],
+        "summary": "确认本设备已提示",
+        "description": "与消息已读、单据审批分别记录。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "description": "消息编号"
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exports/papers": {
+      "post": {
+        "operationId": "exportPapers",
+        "tags": [
+          "导出"
+        ],
+        "summary": "下载审批表或批量压缩包（PDF / Word）",
+        "description": "仅限已审批同意记录（auto、manual、returned）。支持 format='pdf' 或 'docx'，单笔直接下载 PDF/DOCX，多笔自动打包 ZIP（每卷最多 200 份），含放大版“已审批”水印。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "attachment，UTF-8 文件名见 filename*。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportPapers"
+              },
+              "example": {
+                "view": "ledger",
+                "ids": [
+                  "KG-0001",
+                  "KG-0002"
+                ],
+                "format": "pdf"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconcile/analyze": {
+      "post": {
+        "operationId": "reconcileAnalyze",
+        "tags": [
+          "手机柜核对"
+        ],
+        "summary": "解析手机柜记录并与线上已批单比对",
+        "description": "admin、ledger 或 device 可调用。按每日每人“存≥2次、取≥2次”及 09:30–11:30、13:30–15:00 管制时段操作比对线上已同意审批单，输出疑似漏提明细。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReconcileResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconcile/export": {
+      "post": {
+        "operationId": "reconcileExport",
+        "tags": [
+          "手机柜核对"
+        ],
+        "summary": "导出手机柜记录核对报告 Excel",
+        "description": "admin、ledger 或 device 可调用，将核对明细导出为标准 .xlsx 报表。",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "attachment，UTF-8 文件名见 filename*。",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求或字段错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "登录失败或会话失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限/来源/CSRF 错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "不存在或当前不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态、版本或请求号冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体过大",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "正文类型错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "密码复杂度或账号格式未通过校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "连续登录失败次数过多",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "数据库或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountId": {
+        "type": "string",
+        "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+      },
+      "OrderId": {
+        "type": "string",
+        "description": "申请号，KG- 加至少四位十进制流水号。",
+        "pattern": "^KG-[0-9]{4,18}$",
+        "examples": [
+          "KG-0001"
+        ]
+      },
+      "DoorItem": {
+        "type": "object",
+        "properties": {
+          "floor": {
+            "type": "string",
+            "description": "该柜门所在楼层，如 7 或 8",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "door": {
+            "type": "string",
+            "description": "柜门号码，文本保留前导零，如 001、018",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "code": {
+            "type": "string",
+            "description": "带楼层前缀的标准柜门标识，如 7-001",
+            "minLength": 1,
+            "maxLength": 130
+          }
+        },
+        "required": [
+          "floor",
+          "door"
+        ],
+        "additionalProperties": true
+      },
+      "View": {
+        "type": "string",
+        "description": "工作区，服务端依当前身份和单据关系授权。",
+        "enum": [
+          "mine",
+          "approval",
+          "device",
+          "ledger",
+          "proxy"
+        ]
+      },
+      "Filters": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "当前视图可见的申请号、人员、原因或柜位关键字，模糊匹配。",
+            "maxLength": 128
+          },
+          "person": {
+            "type": "string",
+            "description": "表内申请人账号，精确匹配。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "floor": {
+            "type": "string",
+            "description": "楼层过滤（如 7，可命中单层 7 及跨层 7-8）",
+            "maxLength": 64
+          },
+          "door": {
+            "type": "string",
+            "description": "柜门过滤（如 018 或 7楼018）",
+            "maxLength": 64
+          },
+          "from": {
+            "type": "string",
+            "description": "开柜日期区间下界（含，按起止区间交集匹配）。",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "description": "开柜日期区间上界（含，按起止区间交集匹配）。",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "description": "精确状态，done 合并 auto 与 returned。",
+            "enum": [
+              "pending",
+              "auto",
+              "manual",
+              "returned",
+              "rejected",
+              "done"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": true
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "description": "显示姓名",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "dept": {
+            "type": "string",
+            "description": "所属部门",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "floor": {
+            "type": "string",
+            "description": "默认保管柜楼层（如 7、8，无固定柜为空）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "door": {
+            "type": "string",
+            "description": "默认柜门号码（3位补零或原柜号，如 001、018）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "cabinetDoor": {
+            "type": "string",
+            "description": "带楼层前缀的完整设备柜门号（如 7-001，一人一柜全局唯一，未绑定为空）",
+            "maxLength": 130,
+            "default": ""
+          },
+          "cabinetCode": {
+            "type": "string",
+            "description": "手机柜硬件用户编号（如 001349947，选填）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "active": {
+            "type": "boolean",
+            "description": "账号启用。停用收回会话，保留历次单据。"
+          },
+          "approve": {
+            "type": "boolean",
+            "description": "可被其他发起人选为唯一审批人。"
+          },
+          "device": {
+            "type": "boolean",
+            "description": "可被指派办理本单实物事项，并拥有独立的“设备柜门映射”页面维护全员设备柜号与人员的一对一映射关系。"
+          },
+          "admin": {
+            "type": "boolean",
+            "description": "系统后台管理、授权、账号设密、柜门映射维护、代填管理及全量台账导出与手机柜核对。"
+          },
+          "roster": {
+            "type": "boolean",
+            "description": "可维护普通申请人资料，并可维护全员设备柜门与人员的一对一映射关系。"
+          },
+          "ledger": {
+            "type": "boolean",
+            "description": "可查询与导出已同意台账、批量打包 PDF/Word 审批表及使用手机柜核对。"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "dept",
+          "floor",
+          "door",
+          "cabinetDoor",
+          "cabinetCode",
+          "active",
+          "approve",
+          "device",
+          "admin",
+          "roster",
+          "ledger"
+        ],
+        "additionalProperties": true
+      },
+      "CreatePerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "description": "显示姓名",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "dept": {
+            "type": "string",
+            "description": "所属部门",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "floor": {
+            "type": "string",
+            "description": "默认保管柜楼层（如 7、8，无固定柜为空）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "door": {
+            "type": "string",
+            "description": "默认柜门号码（3位补零或原柜号，如 001、018）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "cabinetDoor": {
+            "type": "string",
+            "description": "带楼层前缀的完整设备柜门号（如 7-001，一人一柜全局唯一，未绑定为空）",
+            "maxLength": 130,
+            "default": ""
+          },
+          "cabinetCode": {
+            "type": "string",
+            "description": "手机柜硬件用户编号（如 001349947，选填）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "active": {
+            "type": "boolean",
+            "description": "账号启用。停用收回会话，保留历次单据。"
+          },
+          "approve": {
+            "type": "boolean",
+            "description": "可被其他发起人选为唯一审批人。"
+          },
+          "device": {
+            "type": "boolean",
+            "description": "可被指派办理本单实物事项，并拥有独立的“设备柜门映射”页面维护全员设备柜号与人员的一对一映射关系。"
+          },
+          "admin": {
+            "type": "boolean",
+            "description": "系统后台管理、授权、账号设密、柜门映射维护、代填管理及全量台账导出与手机柜核对。"
+          },
+          "roster": {
+            "type": "boolean",
+            "description": "可维护普通申请人资料，并可维护全员设备柜门与人员的一对一映射关系。"
+          },
+          "ledger": {
+            "type": "boolean",
+            "description": "可查询与导出已同意台账、批量打包 PDF/Word 审批表及使用手机柜核对。"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "dept"
+        ],
+        "additionalProperties": true
+      },
+      "UpdatePerson": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "显示姓名",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "dept": {
+            "type": "string",
+            "description": "所属部门",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "floor": {
+            "type": "string",
+            "description": "默认保管柜楼层（如 7、8，无固定柜为空）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "door": {
+            "type": "string",
+            "description": "默认柜门号码（3位补零或原柜号，如 001、018）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "cabinetDoor": {
+            "type": "string",
+            "description": "带楼层前缀的完整设备柜门号（如 7-001，一人一柜全局唯一，未绑定为空）",
+            "maxLength": 130,
+            "default": ""
+          },
+          "cabinetCode": {
+            "type": "string",
+            "description": "手机柜硬件用户编号（如 001349947，选填）",
+            "maxLength": 64,
+            "default": ""
+          },
+          "active": {
+            "type": "boolean",
+            "description": "账号启用。停用收回会话，保留历次单据。"
+          },
+          "approve": {
+            "type": "boolean",
+            "description": "可被其他发起人选为唯一审批人。"
+          },
+          "device": {
+            "type": "boolean",
+            "description": "可被指派办理本单实物事项，并拥有独立的“设备柜门映射”页面维护全员设备柜号与人员的一对一映射关系。"
+          },
+          "admin": {
+            "type": "boolean",
+            "description": "系统后台管理、授权、账号设密、柜门映射维护、代填管理及全量台账导出与手机柜核对。"
+          },
+          "roster": {
+            "type": "boolean",
+            "description": "可维护普通申请人资料，并可维护全员设备柜门与人员的一对一映射关系。"
+          },
+          "ledger": {
+            "type": "boolean",
+            "description": "可查询与导出已同意台账、批量打包 PDF/Word 审批表及使用手机柜核对。"
+          }
+        },
+        "required": [],
+        "additionalProperties": true,
+        "minProperties": 1
+      },
+      "CabinetMappingEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "floor": {
+            "type": "string",
+            "description": "所属楼层，如 7 或 8；解绑时可为空",
+            "maxLength": 64,
+            "default": ""
+          },
+          "door": {
+            "type": "string",
+            "description": "柜门号码，如 001；解绑时传空串",
+            "maxLength": 64,
+            "default": ""
+          },
+          "cabinetDoor": {
+            "type": "string",
+            "description": "可选直接传入带楼层的柜门号如 7-001（传空串表示解绑）",
+            "maxLength": 130
+          },
+          "cabinetCode": {
+            "type": "string",
+            "description": "可选智能柜硬件用户编号",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true
+      },
+      "CabinetMappingsRequest": {
+        "type": "object",
+        "properties": {
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CabinetMappingEntry"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "mappings"
+        ],
+        "additionalProperties": true
+      },
+      "CabinetMappingsResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "totalActive": {
+                "type": "integer"
+              },
+              "mappedCount": {
+                "type": "integer"
+              },
+              "unmappedCount": {
+                "type": "integer"
+              },
+              "floors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "楼层"
+                }
+              }
+            },
+            "required": [
+              "totalActive",
+              "mappedCount",
+              "unmappedCount",
+              "floors"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "items",
+          "summary"
+        ],
+        "additionalProperties": true
+      },
+      "CreateOrder": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "description": "表内申请人，有序且不可重复；多人共用本单的日期与时段，支持跨楼层合单。"
+          },
+          "approver": {
+            "type": "string",
+            "description": "唯一有效审批人，必须不同于实际发起账号。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "handler": {
+            "type": "string",
+            "description": "本单设备经办人，须有有效 device 资格。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "start": {
+            "type": "string",
+            "description": "开柜开始日，亦为申请日期。",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "description": "开柜结束日，不能早于 start；单日填同一日期。",
+            "format": "date"
+          },
+          "take": {
+            "type": "string",
+            "description": "业务时分 HH:MM，必须在 09:30–15:00 内（含端点）。 计划领取。",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "examples": [
+              "09:30"
+            ]
+          },
+          "back": {
+            "type": "string",
+            "description": "业务时分 HH:MM，必须在 09:30–15:00 内（含端点）。 计划归还。",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "examples": [
+              "09:30"
+            ]
+          },
+          "floor": {
+            "type": "string",
+            "description": "保管柜楼层（单楼层如 7，跨楼层汇总如 7-8）",
+            "maxLength": 64
+          },
+          "door": {
+            "type": "string",
+            "description": "单个柜门号码（与 doors / doorItems 三选一）",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "同层单个柜门号；保留前导零",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "同层多柜门数组。"
+          },
+          "doorItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "floor": {
+                  "type": "string",
+                  "description": "该柜门所在楼层，如 7 或 8",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "door": {
+                  "type": "string",
+                  "description": "柜门号码，文本保留前导零，如 001、018",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "code": {
+                  "type": "string",
+                  "description": "带楼层前缀的标准柜门标识，如 7-001",
+                  "minLength": 1,
+                  "maxLength": 130
+                }
+              },
+              "required": [
+                "floor",
+                "door"
+              ],
+              "additionalProperties": true
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "支持跨楼层合单的柜门明细数组 [{floor, door}]。"
+          },
+          "reason": {
+            "type": "string",
+            "description": "申请原因",
+            "enum": [
+              "同业来访",
+              "客户接待",
+              "会议使用",
+              "外出办事",
+              "其他"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "仅“其他”可提交非空说明。",
+            "maxLength": 1000,
+            "default": ""
+          }
+        },
+        "required": [
+          "users",
+          "approver",
+          "handler",
+          "start",
+          "end",
+          "take",
+          "back",
+          "reason"
+        ],
+        "additionalProperties": true
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "description": "表内申请人，有序且不可重复；多人共用本单的日期与时段，支持跨楼层合单。"
+          },
+          "approver": {
+            "type": "string",
+            "description": "唯一有效审批人，必须不同于实际发起账号。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "handler": {
+            "type": "string",
+            "description": "本单设备经办人，须有有效 device 资格。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "start": {
+            "type": "string",
+            "description": "开柜开始日，亦为申请日期。",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "description": "开柜结束日，不能早于 start；单日填同一日期。",
+            "format": "date"
+          },
+          "take": {
+            "type": "string",
+            "description": "业务时分 HH:MM，必须在 09:30–15:00 内（含端点）。 计划领取。",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "examples": [
+              "09:30"
+            ]
+          },
+          "back": {
+            "type": "string",
+            "description": "业务时分 HH:MM，必须在 09:30–15:00 内（含端点）。 计划归还。",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "examples": [
+              "09:30"
+            ]
+          },
+          "floor": {
+            "type": "string",
+            "description": "保管柜楼层（单楼层如 7，跨楼层汇总如 7-8）",
+            "maxLength": 64
+          },
+          "door": {
+            "type": "string",
+            "description": "用于展示的全部柜门（携带楼层前缀），以顿号分隔，如 7-001、7-002。"
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "展示柜门项（统一携带楼层前缀）"
+            },
+            "description": "统一携带楼层前缀，如 ['7-001','7-002'] 或跨层 ['7-001','8-002']。"
+          },
+          "doorItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "floor": {
+                  "type": "string",
+                  "description": "该柜门所在楼层，如 7 或 8",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "door": {
+                  "type": "string",
+                  "description": "柜门号码，文本保留前导零，如 001、018",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "code": {
+                  "type": "string",
+                  "description": "带楼层前缀的标准柜门标识，如 7-001",
+                  "minLength": 1,
+                  "maxLength": 130
+                }
+              },
+              "required": [
+                "floor",
+                "door"
+              ],
+              "additionalProperties": true
+            },
+            "description": "有序柜门及所属楼层列表。"
+          },
+          "reason": {
+            "type": "string",
+            "description": "申请原因",
+            "enum": [
+              "同业来访",
+              "客户接待",
+              "会议使用",
+              "外出办事",
+              "其他"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "仅“其他”可提交非空说明。",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "floors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "涉及楼层"
+            },
+            "description": "按出现顺序去重的楼层数组，如 ['7','8']。"
+          },
+          "doorCountMismatch": {
+            "type": "boolean",
+            "description": "兼容字段；一人一柜强校验下新单恒为 false。"
+          },
+          "isProxy": {
+            "type": "boolean",
+            "description": "是否为代填或多人合单。"
+          },
+          "id": {
+            "type": "string",
+            "description": "申请号，KG- 加至少四位十进制流水号。",
+            "pattern": "^KG-[0-9]{4,18}$",
+            "examples": [
+              "KG-0001"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "description": "从服务端认证会话确定的实际发起账号。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "byName": {
+            "type": "string",
+            "description": "发起时姓名快照"
+          },
+          "applicantNames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "与 users 次序一致的姓名快照"
+            }
+          },
+          "approverName": {
+            "type": "string",
+            "description": "审批人姓名快照"
+          },
+          "handlerName": {
+            "type": "string",
+            "description": "本单当前指派的姓名快照"
+          },
+          "status": {
+            "type": "string",
+            "description": "业务状态",
+            "enum": [
+              "pending",
+              "auto",
+              "manual",
+              "returned",
+              "rejected"
+            ]
+          },
+          "reject": {
+            "type": "string",
+            "description": "驳回意见，其余为空"
+          },
+          "closedBy": {
+            "type": "string",
+            "description": "实际完成登记人账号，未发生实物完成时为空"
+          },
+          "closedByName": {
+            "type": "string",
+            "description": "实物完成经办人的姓名快照"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "单据版本。写动作回传当前值。"
+          },
+          "summaryOnly": {
+            "type": "boolean",
+            "description": "兼容字段，恒为 false（发起人与表内申请人均可查看完整详情）。"
+          }
+        },
+        "required": [
+          "users",
+          "approver",
+          "handler",
+          "start",
+          "end",
+          "take",
+          "back",
+          "floor",
+          "reason",
+          "note",
+          "floors",
+          "doorCountMismatch",
+          "isProxy",
+          "id",
+          "by",
+          "byName",
+          "applicantNames",
+          "approverName",
+          "handlerName",
+          "status",
+          "reject",
+          "closedBy",
+          "closedByName",
+          "version",
+          "summaryOnly"
+        ],
+        "additionalProperties": true
+      },
+      "Action": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "指定审批人同意，自动件直接办结，人工件进入待归还。",
+                "const": "approve"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "单据版本。写动作回传当前值。"
+              }
+            },
+            "required": [
+              "action",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "指定审批人驳回，必须带 note。",
+                "const": "reject"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "单据版本。写动作回传当前值。"
+              },
+              "note": {
+                "type": "string",
+                "description": "非空驳回意见",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "action",
+              "version",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "发起人在待审时取回并删除。",
+                "const": "withdraw"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "单据版本。写动作回传当前值。"
+              }
+            },
+            "required": [
+              "action",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "当前设备经办人对手工单最终归还确认一次。",
+                "const": "return"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "单据版本。写动作回传当前值。"
+              }
+            },
+            "required": [
+              "action",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "删除驳回件，由发起人或后台管理员操作。",
+                "const": "delete"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "单据版本。写动作回传当前值。"
+              }
+            },
+            "required": [
+              "action",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "description": "发起人或后台管理员对同意件显式更换单上经办人，必须带 handler。",
+                "const": "reassign"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "单据版本。写动作回传当前值。"
+              },
+              "handler": {
+                "type": "string",
+                "description": "本单设备经办人，须有有效 device 资格。",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+              }
+            },
+            "required": [
+              "action",
+              "version",
+              "handler"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "单据版本。写动作回传当前值。"
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "消息号",
+            "pattern": "^N[1-9][0-9]*$"
+          },
+          "orderId": {
+            "type": "string",
+            "description": "申请号，KG- 加至少四位十进制流水号。",
+            "pattern": "^KG-[0-9]{4,18}$",
+            "examples": [
+              "KG-0001"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "程序内消息正文"
+          },
+          "pendingApproval": {
+            "type": "boolean",
+            "description": "当前消息对应本人仍待审批的单据"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "view": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "mine",
+              "approval",
+              "device",
+              "ledger",
+              "proxy",
+              null
+            ],
+            "description": "消息链接的工作区；null 表示纯提示。"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "text",
+          "read",
+          "view",
+          "pendingApproval"
+        ],
+        "additionalProperties": true
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "csrf": {
+            "type": "string",
+            "description": "会话 CSRF 令牌，写请求放在 X-CSRF-Token 中。"
+          }
+        },
+        "required": [
+          "user",
+          "csrf"
+        ],
+        "additionalProperties": true
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "稳定登录账号，亦用作人员主键；停用后保留历史引用。",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码",
+            "writeOnly": true,
+            "format": "password",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "id",
+          "password"
+        ],
+        "additionalProperties": true
+      },
+      "Password": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "现有密码",
+            "writeOnly": true,
+            "format": "password"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "新密码（8–128 位，至少包含字母、数字、符号中的两类，禁止弱口令及与账号同名）",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "additionalProperties": true
+      },
+      "ResetPassword": {
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string",
+            "description": "初始或重设的密码（8–128 位，至少包含字母、数字、符号中的两类，禁止弱口令及与账号同名）",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "newPassword"
+        ],
+        "additionalProperties": true
+      },
+      "OrderPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "additionalProperties": true
+      },
+      "ExportLedger": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/Filters"
+          }
+        },
+        "required": [],
+        "additionalProperties": true
+      },
+      "ExportPapers": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "description": "工作区，服务端依当前身份和单据关系授权。",
+            "enum": [
+              "mine",
+              "approval",
+              "device",
+              "ledger",
+              "proxy"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "申请号，KG- 加至少四位十进制流水号。",
+              "pattern": "^KG-[0-9]{4,18}$",
+              "examples": [
+                "KG-0001"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true
+          },
+          "format": {
+            "type": "string",
+            "description": "导出审批单文件格式：pdf（支持单份 PDF 或批量 PDF 压缩包）或 docx（Word）",
+            "enum": [
+              "pdf",
+              "docx"
+            ],
+            "default": "docx"
+          }
+        },
+        "required": [
+          "view",
+          "ids"
+        ],
+        "additionalProperties": true
+      },
+      "ReconcileRequest": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "上传文件名，如 7楼手机柜记录.xlsx"
+                },
+                "floor": {
+                  "type": "string",
+                  "description": "可选归属楼层，如 7 或 8",
+                  "default": ""
+                },
+                "contentBase64": {
+                  "type": "string",
+                  "description": "文件原始字节的 Base64 编码（支持 .xlsx / .csv / 文本或XML型 .xls）"
+                }
+              },
+              "required": [
+                "name",
+                "contentBase64"
+              ],
+              "additionalProperties": true
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "from": {
+            "type": "string",
+            "description": "可选核对起始日期 YYYY-MM-DD",
+            "default": ""
+          },
+          "to": {
+            "type": "string",
+            "description": "可选核对结束日期 YYYY-MM-DD",
+            "default": ""
+          },
+          "includeRoster": {
+            "type": "boolean",
+            "default": false,
+            "description": "是否纳入已绑柜门但当日无硬件刷脸记录的启用人员"
+          },
+          "verdict": {
+            "type": "string",
+            "description": "导出时可选按结论过滤",
+            "enum": [
+              "",
+              "missing",
+              "covered",
+              "normal"
+            ],
+            "default": ""
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "additionalProperties": true
+      },
+      "ReconcileResult": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "missing": {
+                "type": "integer"
+              },
+              "covered": {
+                "type": "integer"
+              },
+              "normal": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "missing",
+              "covered",
+              "normal"
+            ],
+            "additionalProperties": true
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "开柜业务日期 YYYY-MM-DD，允许历史、未来和跨年。",
+              "format": "date"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "文件名"
+                },
+                "floor": {
+                  "type": "string",
+                  "description": "楼层"
+                },
+                "records": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "floor",
+                "records"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "parsedEvents": {
+            "type": "integer"
+          },
+          "adminAuthCount": {
+            "type": "integer"
+          },
+          "skippedRows": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "counts",
+          "dates",
+          "files",
+          "parsedEvents",
+          "adminAuthCount",
+          "items"
+        ],
+        "additionalProperties": true
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "机器可读错误码"
+              },
+              "message": {
+                "type": "string",
+                "description": "中文说明"
+              },
+              "field": {
+                "type": "string",
+                "description": "可选字段名"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cabinet_session"
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token"
+      }
+    }
+  }
+}

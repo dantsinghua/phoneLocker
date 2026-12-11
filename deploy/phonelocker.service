@@ -1,0 +1,23 @@
+[Unit]
+Description=Phone locker approval test application
+After=network.target
+
+[Service]
+Type=simple
+User=phonelocker
+Group=phonelocker
+WorkingDirectory=/opt/phonelocker/current
+ExecStart=/usr/bin/python3 -B -m cabinet serve --db /var/lib/phonelocker/cabinet.sqlite3 --host 127.0.0.1 --port 18772 --mount-path /phonelocker --secure-cookie --trust-loopback-proxy
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/phonelocker
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" data-mount-path="{{mount}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>手机开柜审批 · 工银理财</title><link rel="stylesheet" href="{{mount}}/static/styles.css"></head>
+<body><section id="login-screen" class="login-stage" aria-labelledby="login-title"><form id="login-form" class="login-card">
+<div class="login-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>工银理财 · 部门工作台</span></div>
+<h1 id="login-title">手机开柜审批</h1><p class="subtitle">使用部门账号登录</p>
+<label class="field">登录账号<input id="login-id" name="id" autocomplete="username" required autofocus></label>
+<label class="field">密码<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+<p id="login-error" class="error" role="alert"></p><button id="login-submit" type="submit" class="btn primary">登录</button>
+</form></section><div id="app" hidden><a class="skip" href="#main">跳至工作区</a>
+<aside class="rail" id="rail" aria-label="工作区导航">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><div><strong>开柜审批</strong><small>工银理财 · 部门工作台</small></div></div>
+  <nav id="navigation"></nav><div class="rail-bottom"><button id="help" class="help-button"></button></div>
+</aside><button id="mobile-shade" aria-label="收起导航" hidden></button>
+<div class="work"><header class="topbar"><div class="top-start"><button id="nav-toggle" class="round mobile-only" aria-label="打开导航"></button><span class="crumb-root">工作台</span><span class="slash">/</span><span id="crumb"></span></div>
+  <div class="top-end"><button id="sync" class="round" aria-label="刷新工作台" title="刷新工作台"></button><button id="bell" class="round bell" aria-label="程序内消息"></button><span class="top-divider"></span><button id="identity" class="identity" aria-haspopup="dialog"></button></div>
+</header><main id="main" tabindex="-1"></main></div></div>
+<div id="overlay" class="overlay" hidden><div class="shade" data-dismiss></div><section id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="panel-title" tabindex="-1"><div class="drawer-head"><div><p id="panel-sub" class="eyebrow"></p><h2 id="panel-title"></h2></div><button class="round" data-dismiss aria-label="关闭窗口"></button></div><div id="panel-body"></div></section></div>
+<div id="confirm-layer" class="overlay" hidden><div class="shade"></div><section class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-message"></p><div class="confirm-actions"><button class="btn secondary" id="confirm-no">取消</button><button class="btn primary" id="confirm-yes">确认</button></div></section></div>
+<aside id="approval-alert" class="approval-alert" hidden aria-label="新的审批待办">
+<strong id="approval-alert-text" role="status"></strong><button type="button" id="approval-alert-open" class="btn primary sm">去审批</button><button type="button" id="approval-alert-close" class="btn ghost sm" aria-label="关闭审批提醒">关闭</button></aside>
+<div id="announcer" class="toast" role="status" aria-live="polite"></div><div id="print-root"></div>
+<noscript>请启用 JavaScript 后登录部门工作台。</noscript>
+<script src="{{mount}}/static/api.js" defer></script>
+<script src="{{mount}}/static/approval-notify.js" defer></script>
+<script src="{{mount}}/static/app.js" defer></script>
+<script src="{{mount}}/static/forms.js" defer></script>
+</body></html>

@@ -1,0 +1,33 @@
+{
+  "defaults":{"by":"chensiyu","approver":"wangzhipeng","handler":"sunxiaomei","start":"2026-11-19","end":"2026-11-19","take":"09:30","back":"11:30","floor":"7","door":"018","reason":"会议使用"},
+  "scenarios":[
+    {"tag":"S1","reason":"同业来访","steps":[["wangzhipeng","approve"]],"expected":"auto"},
+    {"tag":"S2","handler":"xujianhua","back":"15:00","reason":"客户接待","steps":[["wangzhipeng","approve"]],"expected":"auto"},
+    {"tag":"S3","take":"13:30","back":"15:00","steps":[["wangzhipeng","approve"]],"expected":"auto"},
+    {"tag":"S4","take":"10:00","back":"11:00","reason":"外出办事","steps":[["wangzhipeng","approve"]],"expected":"manual"},
+    {"tag":"S5","take":"10:10","back":"11:05","reason":"其他","note":"变更领取安排","steps":[["wangzhipeng","reject",{"note":"用柜安排调整"}]],"expected":"rejected"},
+    {"tag":"S6","take":"10:20","back":"11:10","reason":"其他","note":"提交后撤回","steps":[["chensiyu","withdraw"]],"expected":"withdrawn"},
+    {"tag":"P1","users":["zhangzihan","liwenjing","zhaoyuhang"],"start":"2026-11-24","end":"2026-11-24","floor":"8","doors":["007","008","009"],"steps":[],"expected":"pending"},
+    {"tag":"P2","users":["zhangzihan","liwenjing"],"approver":"zhouwanqing","handler":"xujianhua","start":"2026-11-24","end":"2026-11-24","doors":["018","019"],"steps":[["zhouwanqing","reject",{"note":"代填申请安排调整"}]],"expected":"rejected"},
+    {"tag":"P3","users":["zhangzihan","liwenjing"],"back":"15:00","start":"2026-11-24","end":"2026-11-24","doors":["018","019"],"steps":[["wangzhipeng","approve"]],"expected":"auto"},
+    {"tag":"M1","by":"zhangzihan","start":"2026-11-25","end":"2026-11-27","take":"10:00","back":"11:00","steps":[["wangzhipeng","approve"]],"expected":"manual"},
+    {"tag":"M2","by":"liwenjing","approver":"zhouwanqing","start":"2026-11-25","end":"2026-11-27","take":"10:20","back":"11:30","floor":"8","door":"007","steps":[["zhouwanqing","approve"],["liwenjing","reassign",{"handler":"xujianhua"}],["xujianhua","return"],["liwenjing","reassign",{"handler":"sunxiaomei"}]],"expected":"returned"},
+    {"tag":"A1","by":"wangzhipeng","approver":"zhouwanqing","start":"2026-11-26","end":"2026-11-26","door":"021","steps":[],"expected":"pending"},
+    {"tag":"A2","by":"zhouwanqing","approver":"chensiyu","start":"2026-11-26","end":"2026-11-26","door":"020","steps":[],"expected":"pending"},
+    {"tag":"Y1","by":"zhaoyuhang","start":"2026-12-31","end":"2027-01-02","back":"15:00","steps":[["wangzhipeng","approve"]],"expected":"auto"},
+    {"tag":"X1","start":"2026-12-08","end":"2026-12-08","steps":[["wangzhipeng","approve"]],"expected":"auto"},
+    {"tag":"X2","by":"zhangzihan","approver":"zhouwanqing","start":"2026-12-08","end":"2026-12-08","door":"019","steps":[["zhouwanqing","approve"]],"expected":"auto"},
+    {"tag":"X3","start":"2026-12-08","end":"2026-12-08","floor":"8","door":"007","steps":[["wangzhipeng","approve"]],"expected":"auto"}
+  ],
+  "expectedLists":{
+    "wangduo/ledger":["S1","S2","S4","S3","P3","M1","M2","X1","X2","X3","Y1"],
+    "liumingyuan/proxy":["P3","P2","P1"],
+    "chensiyu/mine":["X3","X1","P3","P2","P1","S5","S4","S3","S2","S1"],
+    "zhangzihan/mine":["X2","M1","P3","P2","P1"],
+    "chensiyu/approval":["A2"],
+    "wangzhipeng/approval":["X3","X1","Y1","M1","P3","P1","S5","S4","S3","S2","S1"],
+    "zhouwanqing/approval":["X2","A1","M2","P2"],
+    "sunxiaomei/device":["M1","S4"],
+    "xujianhua/device":["M2"]
+  }
+}
